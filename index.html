@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group I — Interactive Architecture &amp; Feature Flows</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container" id="app">
+    <header class="header">
+      <div>
+        <div class="meta-row">
+          <span id="flow-feature" class="meta-pill"></span>
+          <span id="flow-owner" class="meta-pill meta-muted"></span>
+        </div>
+        <h1 id="flow-title" class="title">Loading presentation...</h1>
+        <p id="flow-subtitle" class="subtitle"></p>
+      </div>
+      <div class="header-right">
+        <nav id="flow-tabs" class="nav-actions" aria-label="Flow navigation"></nav>
+        <div class="util-actions">
+          <button id="btn-grid" type="button" title="Toggle coordinate grid (G)">Grid</button>
+          <button id="btn-fullscreen" type="button" title="Toggle fullscreen (F)">Fullscreen</button>
+          <button id="btn-theme" type="button" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Scenario and step controls">
+      <div id="scenario-buttons" class="btn-group"></div>
+      <div class="btn-group">
+        <button id="btn-prev" type="button" aria-label="Previous step">&#9664; Prev</button>
+        <span id="step-counter" class="step-counter">Step 1 / 1</span>
+        <button id="btn-next" type="button" aria-label="Next step">Next &#9654;</button>
+        <button id="btn-play" type="button">Play</button>
+      </div>
+    </section>
+
+    <section class="diagram-wrap">
+      <svg id="flow-svg" role="img" aria-label="Interactive architecture flow diagram"></svg>
+    </section>
+
+    <section class="step-card" aria-live="polite">
+      <div class="step-card-header">
+        <span id="step-title" class="step-title"></span>
+        <span id="step-badge" class="step-badge"></span>
+      </div>
+      <p id="step-desc" class="step-desc"></p>
+    </section>
+
+    <footer class="footer-hint">
+      <span>
+        Keyboard: <kbd>&#8592;</kbd> / <kbd>&#8594;</kbd> step &middot;
+        <kbd>Space</kbd> play/pause &middot;
+        <kbd>1</kbd>–<kbd>9</kbd> switch flow &middot;
+        <kbd>G</kbd> grid &middot;
+        <kbd>F</kbd> fullscreen
+      </span>
+      <span>Group I &middot; Web Engineering 2026–2027</span>
+    </footer>
+  </main>
+
+  <script>
+    window.PRESENTATION_FLOWS = [];
+    window.registerFlow = function registerFlow(flow) {
+      window.PRESENTATION_FLOWS.push(flow);
+    };
+  </script>
+
+  <!-- TEAM FLOWS: add your flow file here in display order -->
+  <script src="flows/01-all-features-architecture.js"></script>
+  <script src="flows/02-click-capture-flow.js"></script>
+  <script src="flows/03-live-click-stream-flow.js"></script>
+
+  <script src="engine.js"></script>
+</body>
+</html>
