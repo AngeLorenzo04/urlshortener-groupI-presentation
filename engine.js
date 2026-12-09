@@ -183,6 +183,7 @@
         currentScenarioIndex = index;
         currentStepIndex = 0;
         renderScenarioButtons();
+        renderDiagramStructure();
         renderStepState();
       });
       scenarioButtonsEl.appendChild(btn);
@@ -244,7 +245,10 @@
       }
     }
 
-    const nodeMap = new Map(flow.nodes.map((n) => [n.id, n]));
+    const nodeOverrides =
+      (flow.scenarios[currentScenarioIndex] && flow.scenarios[currentScenarioIndex].nodeOverrides) || {};
+    const nodes = flow.nodes.map((node) => ({ ...node, ...(nodeOverrides[node.id] || {}) }));
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
 
     for (const edge of flow.edges) {
       let d = edge.d;
@@ -322,7 +326,7 @@
       svgEl.appendChild(noteEl);
     }
 
-    for (const node of flow.nodes) {
+    for (const node of nodes) {
       const group = svgCreate("g", { id: `node-${node.id}` });
       group.appendChild(
         svgCreate("rect", {

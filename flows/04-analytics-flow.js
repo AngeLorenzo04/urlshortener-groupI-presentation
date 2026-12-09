@@ -9,7 +9,7 @@ registerFlow({
   viewBox: "0 0 900 270",
 
   nodes: [
-    { id: "client", x: 8, y: 10, w: 132, h: 58, title: "Client", lines: ["POST /api/link", "GET /api/stats/{hash}"] },
+    { id: "client", x: 8, y: 10, w: 150, h: 76, title: "Client", lines: ["POST /api/link", "GET /{hash}", "GET /api/stats/{hash}"] },
     { id: "controller", x: 172, y: 10, w: 150, h: 58, title: "LinkController", lines: ["create / redirect"] },
     { id: "links", x: 354, y: 8, w: 164, h: 64, title: "LinkService (links)", lines: ["@Transactional", "publish domain events"] },
     { id: "registry", x: 550, y: 8, w: 164, h: 64, title: "event_publication", lines: ["Modulith registry", "1 row per listener"] },
@@ -42,6 +42,13 @@ registerFlow({
   scenarios: [
     {
       label: "Create link (seed stats)",
+      nodeOverrides: {
+        client: { h: 58, lines: ["POST /api/link"] },
+        controller: { lines: ["create(url, expiresAt)"] },
+        links: { h: 84, lines: ["@Transactional", "validate + insert", "publish ShortUrlCreatedEvent"] },
+        registry: { lines: ["1 row for analytics"] },
+        listener: { lines: ["onCreated", "async · REQUIRES_NEW"] }
+      },
       steps: [
         {
           title: "Step 1 — Create the short URL",
@@ -79,12 +86,19 @@ registerFlow({
     },
     {
       label: "Click updates stats",
+      nodeOverrides: {
+        client: { h: 76, lines: ["GET /{hash}", "GET /api/stats/{hash}"] },
+        controller: { lines: ["redirect(hash)", "SHA-256 visitorToken"] },
+        links: { h: 84, lines: ["@Transactional", "publish ClickLoggedEvent", "publish LinkVisitedAnalyticsEvent"] },
+        registry: { h: 84, lines: ["ClickLogged → analytics", "ClickLogged → clicks", "LinkVisited → analytics"] },
+        listener: { lines: ["onClick · onVisited", "async · REQUIRES_NEW"] }
+      },
       steps: [
         {
           title: "Step 1 — Redirect first, analytics later",
           badge: "307 immediately",
           badgeType: "primary",
-          desc: "GET /{hash} publishes ClickLoggedEvent and LinkVisitedAnalyticsEvent. The 307 is returned without waiting for analytics.",
+          desc: "Client sends GET /{hash}. LinkController.redirect hashes the visitor token and calls LinkService.redirect, which publishes ClickLoggedEvent and LinkVisitedAnalyticsEvent. The 307 is returned without waiting for analytics.",
           activeNodes: ["client", "controller", "links"],
           activeEdges: ["client-controller", "controller-links"]
         },
@@ -92,7 +106,7 @@ registerFlow({
           title: "Step 2 — Three publications in TX-A",
           badge: "ClickLogged ×2 + LinkVisited",
           badgeType: "primary",
-          desc: "Modulith writes three event_publication rows: ClickLogged has two listeners (clicks and analytics), LinkVisited has one (analytics).",
+          desc: "Modulith writes three event_publication rows: ClickLoggedEvent → clicks, ClickLoggedEvent → analytics and LinkVisitedAnalyticsEvent → analytics.",
           activeNodes: ["links", "registry"],
           activeEdges: ["links-registry"]
         },
@@ -100,7 +114,7 @@ registerFlow({
           title: "Step 3 — Two analytics listeners",
           badge: "onClick + onVisited",
           badgeType: "primary",
-          desc: "Both listeners run asynchronously in separate transactions. Their order is not guaranteed; each one is independent.",
+          desc: "LinkStatsListener listens for both analytics events: onClick consumes ClickLoggedEvent and onVisited consumes LinkVisitedAnalyticsEvent. Each one runs asynchronously with its own REQUIRES_NEW transaction.",
           activeNodes: ["registry", "listener", "service"],
           activeEdges: ["registry-listener", "listener-service"]
         },
@@ -124,6 +138,13 @@ registerFlow({
     },
     {
       label: "Retry is idempotent",
+      nodeOverrides: {
+        client: { h: 58, lines: ["GET /{hash}"] },
+        controller: { lines: ["redirect(hash)"] },
+        links: { h: 84, lines: ["events already committed", "same eventId re-delivered"] },
+        registry: { h: 84, lines: ["completion_date NULL", "republish on restart"] },
+        listener: { lines: ["onClick · onVisited", "REQUIRES_NEW"] }
+      },
       steps: [
         {
           title: "Step 1 — Same event is delivered again",
