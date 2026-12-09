@@ -12,12 +12,13 @@ registerFlow({
     { id: "client", x: 8, y: 10, w: 132, h: 58, title: "Client", lines: ["POST /api/link"] },
     { id: "controller", x: 172, y: 10, w: 160, h: 64, title: "LinkController", lines: ["create(url, expiresAt)", "@ExceptionHandler"] },
     { id: "service", x: 364, y: 10, w: 170, h: 64, title: "LinkService.create", lines: ["@Transactional", "trim + require"] },
-    { id: "validator", x: 566, y: 10, w: 200, h: 72, title: "HttpUrlAccessibilityValidator", lines: ["syntax · HEAD/GET", "timeouts 2s / 3s"] },
-    { id: "target", x: 798, y: 10, w: 96, h: 58, title: "Target URL", lines: ["remote server"] },
+    { id: "validator", x: 548, y: 10, w: 222, h: 110, title: "HttpUrlAccessibilityValidator", lines: ["1. syntax http/https + host", "2. HEAD: accept 2xx/3xx", "3. 405/501/403 → retry GET", "4. GET: accept 2xx/3xx", "timeouts: 2 s / 3 s"] },
+    { id: "target", x: 784, y: 10, w: 116, h: 84, title: "Target server", lines: ["HEAD / GET", "2xx / 3xx OK", "else → fail"] },
 
-    { id: "error", x: 172, y: 154, w: 150, h: 64, title: "400 ProblemDetail", lines: ["Invalid URL", "Not Reachable"] },
-    { id: "db", x: 364, y: 150, w: 180, h: 76, title: "PostgreSQL", lines: ["short_url", "event_publication"] },
-    { id: "analytics", x: 586, y: 154, w: 150, h: 64, title: "analytics", lines: ["ShortUrlCreatedEvent"] }
+    { id: "error", x: 172, y: 150, w: 150, h: 64, title: "400 ProblemDetail", lines: ["Invalid URL", "Not Reachable"] },
+    { id: "db", x: 348, y: 150, w: 180, h: 76, title: "PostgreSQL", lines: ["short_url", "event_publication"] },
+    { id: "event", x: 552, y: 150, w: 170, h: 86, title: "ShortUrlCreatedEvent", lines: ["published by links", "delivered after commit"] },
+    { id: "analytics", x: 746, y: 150, w: 146, h: 86, title: "LinkStatsListener", lines: ["analytics · onCreated", "inserts link_stats"] }
   ],
 
   edges: [
@@ -27,7 +28,8 @@ registerFlow({
     { id: "validator-target", from: "validator", to: "target" },
     { id: "service-error", from: "service", to: "error" },
     { id: "service-db", from: "service", to: "db" },
-    { id: "db-analytics", from: "db", to: "analytics" }
+    { id: "service-event", from: "service", to: "event" },
+    { id: "event-analytics", from: "event", to: "analytics" }
   ],
 
   note: {
@@ -68,17 +70,17 @@ registerFlow({
           title: "Step 4 — Persist and publish",
           badge: "201 Created",
           badgeType: "success",
-          desc: "LinkService inserts short_url and publishes ShortUrlCreatedEvent in TX-A; the controller returns 201 with the Location header.",
-          successNodes: ["service", "db"],
-          successEdges: ["service-db"]
+          desc: "LinkService inserts short_url and publishes ShortUrlCreatedEvent in TX-A; Modulith records the publication for the analytics listener. The controller returns 201 with the Location header.",
+          successNodes: ["service", "db", "event"],
+          successEdges: ["service-db", "service-event"]
         },
         {
           title: "Step 5 — Analytics seed (after commit)",
           badge: "ShortUrlCreatedEvent",
           badgeType: "success",
-          desc: "After the commit, analytics creates the zeroed link_stats row. This is not part of 0009, but it completes the create flow.",
-          successNodes: ["db", "analytics"],
-          successEdges: ["db-analytics"]
+          desc: "After the commit, LinkStatsListener.onCreated consumes ShortUrlCreatedEvent in the analytics module and inserts the zeroed link_stats row.",
+          successNodes: ["event", "analytics"],
+          successEdges: ["event-analytics"]
         }
       ]
     },
@@ -100,7 +102,8 @@ registerFlow({
           desc: "A non-http scheme or a malformed URL fails the syntax check. The target is never contacted.",
           errorNodes: ["service", "validator"],
           errorEdges: ["service-validator"],
-          dimNodes: ["target", "db", "analytics"]
+          dimNodes: ["target", "db", "event", "analytics"],
+          dimEdges: ["service-db", "service-event", "event-analytics"]
         },
         {
           title: "Step 3 — 400 ProblemDetail",
@@ -109,7 +112,8 @@ registerFlow({
           desc: "The exception rolls back TX-A and the controller returns 400 with title Invalid URL. Nothing is stored and no event is published.",
           errorNodes: ["service", "error"],
           errorEdges: ["service-error"],
-          dimNodes: ["db", "analytics"]
+          dimNodes: ["db", "event", "analytics"],
+          dimEdges: ["service-db", "service-event", "event-analytics"]
         }
       ]
     },
@@ -131,7 +135,8 @@ registerFlow({
           desc: "A status outside 2xx/3xx (for example 404 or 500) is a failed probe. There is no retry with GET for these codes.",
           errorNodes: ["validator", "target"],
           errorEdges: ["validator-target"],
-          dimNodes: ["db", "analytics"]
+          dimNodes: ["db", "event", "analytics"],
+          dimEdges: ["service-db", "service-event", "event-analytics"]
         },
         {
           title: "Step 3 — 400 and rollback",
@@ -140,7 +145,8 @@ registerFlow({
           desc: "The controller returns 400 URL Not Reachable with targetUrl and reason properties. The short link is not stored.",
           errorNodes: ["service", "error"],
           errorEdges: ["service-error"],
-          dimNodes: ["db", "analytics"]
+          dimNodes: ["db", "event", "analytics"],
+          dimEdges: ["service-db", "service-event", "event-analytics"]
         }
       ]
     },
@@ -167,9 +173,9 @@ registerFlow({
           title: "Step 3 — Same 201 path",
           badge: "Accepted",
           badgeType: "success",
-          desc: "The URL is stored and ShortUrlCreatedEvent is published exactly as in the valid-URL scenario.",
-          successNodes: ["service", "db"],
-          successEdges: ["service-db"]
+          desc: "The URL is stored, ShortUrlCreatedEvent is published and Modulith records the analytics publication, exactly as in the valid-URL scenario.",
+          successNodes: ["service", "db", "event"],
+          successEdges: ["service-db", "service-event"]
         }
       ]
     },
@@ -191,7 +197,8 @@ registerFlow({
           desc: "A timeout, DNS failure or IO error becomes a failed probe. The fallback does not turn it into a success.",
           errorNodes: ["validator", "target"],
           errorEdges: ["validator-target"],
-          dimNodes: ["db", "analytics"]
+          dimNodes: ["db", "event", "analytics"],
+          dimEdges: ["service-db", "service-event", "event-analytics"]
         },
         {
           title: "Step 3 — 400 after the wait",
@@ -200,7 +207,8 @@ registerFlow({
           desc: "The request thread was blocked during the probe; it now returns 400. This synchronous wait is why 0009 is Level 1.",
           errorNodes: ["service", "error"],
           errorEdges: ["service-error"],
-          dimNodes: ["db", "analytics"]
+          dimNodes: ["db", "event", "analytics"],
+          dimEdges: ["service-db", "service-event", "event-analytics"]
         }
       ]
     }
