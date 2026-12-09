@@ -6,25 +6,25 @@ registerFlow({
   feature: "Feature 0005 | Weight 8",
   owner: "Group I",
   shortcut: "7",
-  viewBox: "0 0 1000 330",
+  viewBox: "0 0 1100 330",
 
   nodes: [
-    { id: "client", x: 10, y: 25, w: 120, h: 72, title: "Client", lines: ["POST /api/link"] },
-    { id: "controller", x: 155, y: 25, w: 145, h: 72, title: "LinkController", lines: ["create request", "maps unsafe to 400"] },
-    { id: "linkService", x: 325, y: 25, w: 155, h: 72, title: "LinkService.create", lines: ["URL validation", "then safety check"] },
-    { id: "checker", x: 505, y: 25, w: 165, h: 72, title: "GoogleSafeBrowsingUrlChecker", lines: ["check(url)", "maps verdict to outcome"] },
-    { id: "cache", x: 695, y: 25, w: 155, h: 72, title: "Safe result cache", lines: ["CachedSafeBrowsingLookup", "SAFE only; cleared every 5 min"] },
-    { id: "google", x: 875, y: 25, w: 115, h: 72, title: "Google API v4", lines: ["threatMatches:find"] },
+    { id: "request", x: 10, y: 25, w: 150, h: 82, title: "Client / LinkController", lines: ["POST /api/link", "returns CompletableFuture", "maps unsafe to 400"] },
+    { id: "asyncCreate", x: 190, y: 25, w: 160, h: 82, title: "AsyncLinkCreation", lines: ["@Async executor", "calls CreateShortUrl"] },
+    { id: "linkService", x: 380, y: 25, w: 160, h: 82, title: "LinkService.create", lines: ["@Transactional", "URL validation then check"] },
+    { id: "checker", x: 570, y: 25, w: 170, h: 82, title: "GoogleSafeBrowsingUrlChecker", lines: ["check(url)", "maps verdict to outcome"] },
+    { id: "cache", x: 770, y: 25, w: 160, h: 82, title: "Safe result cache", lines: ["CachedSafeBrowsingLookup", "SAFE only; cleared every 5 min"] },
+    { id: "google", x: 960, y: 25, w: 130, h: 82, title: "Google API v4", lines: ["threatMatches:find"] },
 
-    { id: "unsafe", x: 650, y: 150, w: 155, h: 72, title: "UNSAFE", lines: ["UnsafeUrlException", "400 ProblemDetail"] },
-    { id: "result", x: 835, y: 150, w: 155, h: 78, title: "Lookup result", lines: ["match: UNSAFE", "empty: SAFE", "failure: UNAVAILABLE"] },
-    { id: "allowed", x: 835, y: 250, w: 155, h: 55, title: "SAFE / UNAVAILABLE", lines: ["continue creation", "unavailable is fail-open"] },
-    { id: "created", x: 650, y: 250, w: 155, h: 55, title: "Link stored + 201", lines: ["short_url + CreatedEvent"] }
+    { id: "unsafe", x: 570, y: 155, w: 170, h: 72, title: "UNSAFE", lines: ["UnsafeUrlException", "400 ProblemDetail"] },
+    { id: "result", x: 770, y: 155, w: 160, h: 78, title: "Lookup result", lines: ["match: UNSAFE", "empty: SAFE", "failure: UNAVAILABLE"] },
+    { id: "allowed", x: 770, y: 250, w: 160, h: 55, title: "SAFE / UNAVAILABLE", lines: ["continue creation", "unavailable is fail-open"] },
+    { id: "created", x: 570, y: 250, w: 170, h: 55, title: "Link stored + 201", lines: ["short_url + CreatedEvent"] }
   ],
 
   edges: [
-    { id: "client-controller", from: "client", to: "controller" },
-    { id: "controller-service", from: "controller", to: "linkService" },
+    { id: "request-async", from: "request", to: "asyncCreate" },
+    { id: "async-service", from: "asyncCreate", to: "linkService" },
     { id: "service-checker", from: "linkService", to: "checker" },
     { id: "checker-cache", from: "checker", to: "cache" },
     { id: "cache-google", from: "cache", to: "google" },
@@ -38,7 +38,7 @@ registerFlow({
   note: {
     x: 500,
     y: 325,
-    text: "Blank key or lookup failure -> UNAVAILABLE -> continue; only SAFE is cached"
+    text: "MVC releases its request thread; the @Async worker still waits for Google's response before creation completes"
   },
 
   scenarios: [
@@ -49,15 +49,15 @@ registerFlow({
           title: "Step 1 - Link creation starts the check",
           badge: "POST /api/link",
           badgeType: "primary",
-          desc: "LinkService validates the URL and then calls GoogleSafeBrowsingUrlChecker before saving the short URL.",
-          activeNodes: ["client", "controller", "linkService", "checker"],
-          activeEdges: ["client-controller", "controller-service", "service-checker"]
+          desc: "LinkController returns a CompletableFuture. AsyncLinkCreation runs the existing CreateShortUrl use case on Spring's async executor; the HTTP request stays open for its final response.",
+          activeNodes: ["request", "asyncCreate", "linkService"],
+          activeEdges: ["request-async", "async-service"]
         },
         {
           title: "Step 2 - Check the safe-result cache",
           badge: "@Cacheable",
           badgeType: "primary",
-          desc: "CachedSafeBrowsingLookup checks the URL key. A cached SAFE verdict is reused; on a cache miss the checker calls Google. The whole cache is cleared every five minutes.",
+          desc: "LinkService validates the URL, then the checker consults CachedSafeBrowsingLookup. A cached SAFE verdict is reused; on a cache miss the worker calls Google. The cache is cleared every five minutes.",
           activeNodes: ["checker", "cache", "google"],
           activeEdges: ["checker-cache", "cache-google"]
         },
@@ -86,7 +86,7 @@ registerFlow({
           title: "Step 1 - Google finds a threat match",
           badge: "UNSAFE",
           badgeType: "error",
-          desc: "A non-empty matches array is UNSAFE. Unsafe results are not cached.",
+          desc: "A non-empty matches array is UNSAFE. Unsafe results are not cached, and the async operation completes with UnsafeUrlException.",
           errorNodes: ["checker", "cache", "google", "result"],
           errorEdges: ["checker-cache", "cache-google", "google-result"]
         },
@@ -95,7 +95,7 @@ registerFlow({
           badge: "400 ProblemDetail",
           badgeType: "error",
           desc: "The checker throws UnsafeUrlException. LinkController returns 400, and LinkService never inserts the short URL or publishes ShortUrlCreatedEvent.",
-          errorNodes: ["result", "unsafe", "controller"],
+          errorNodes: ["result", "unsafe", "request"],
           errorEdges: ["result-unsafe"]
         }
       ]
@@ -107,7 +107,7 @@ registerFlow({
           title: "Step 1 - Lookup is unavailable",
           badge: "UNAVAILABLE",
           badgeType: "primary",
-          desc: "A blank API key, non-200 response, network error, interrupted request, or unreadable response becomes UNAVAILABLE. Unavailable results are not cached.",
+          desc: "A blank API key, non-200 response, network error, interrupted request, or unreadable response becomes UNAVAILABLE. The async worker returns normally, and unavailable results are not cached.",
           activeNodes: ["checker", "result", "allowed"],
           activeEdges: ["result-allowed"]
         },
