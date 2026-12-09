@@ -13,6 +13,7 @@ Works directly by opening `index.html` in any browser (`file://`) or hosted on G
    - `Space`: play / pause auto-advance
    - `1`–`9`: jump to flow N
    - `8` / `9`: abren directamente los flows de 0008 y 0009 (`shortcut` explícito)
+   - `6` / `7`: open URL Expiration and Google Safe Browsing
    - `G`: toggle coordinate grid (helpful when designing a new flow)
    - `F`: toggle fullscreen
    - `Dark Mode` button: switch between projector-friendly Light Mode and Dark Mode
@@ -26,6 +27,8 @@ Works directly by opening `index.html` in any browser (`file://`) or hosted on G
 | 3 | `flows/03-live-click-stream-flow.js` | Feature `0007` (Live Click Stream L4) | Angelo |
 | 4 | `flows/04-analytics-flow.js` | Feature `0008` (Analytics Read Model, L3) | Alejandro |
 | 5 | `flows/05-accessibility-flow.js` | Feature `0009` (URL Accessibility, L1) | Alejandro |
+| 6 | `flows/06-url-expiration-flow.js` | Feature `0006` (URL Expiration, L3) | Group I |
+| 7 | `flows/07-google-safe-browsing-flow.js` | Feature `0005` (Google Safe Browsing) | Group I |
 
 ## How to Add Your Feature Flow (3 Steps)
 
