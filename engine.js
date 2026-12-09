@@ -535,8 +535,9 @@
     } else if (event.key === "f" || event.key === "F") {
       toggleFullscreen();
     } else if (/^[1-9]$/.test(event.key)) {
-      const idx = Number(event.key) - 1;
-      if (idx < flows.length) {
+      const shortcutIndex = flows.findIndex((flow) => flow.shortcut === event.key);
+      const idx = shortcutIndex >= 0 ? shortcutIndex : Number(event.key) - 1;
+      if (idx >= 0 && idx < flows.length) {
         selectFlow(idx);
       }
     }

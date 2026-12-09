@@ -12,6 +12,7 @@ Works directly by opening `index.html` in any browser (`file://`) or hosted on G
    - `←` / `→`: previous / next step
    - `Space`: play / pause auto-advance
    - `1`–`9`: jump to flow N
+   - `8` / `9`: abren directamente los flows de 0008 y 0009 (`shortcut` explícito)
    - `G`: toggle coordinate grid (helpful when designing a new flow)
    - `F`: toggle fullscreen
    - `Dark Mode` button: switch between projector-friendly Light Mode and Dark Mode
@@ -23,6 +24,8 @@ Works directly by opening `index.html` in any browser (`file://`) or hosted on G
 | 1 | `flows/01-all-features-architecture.js` | All Features (`0004`–`0009`) | Group I |
 | 2 | `flows/02-click-capture-flow.js` | Feature `0007` (Click Capture) | Angelo |
 | 3 | `flows/03-live-click-stream-flow.js` | Feature `0007` (Live Click Stream L4) | Angelo |
+| 4 | `flows/04-analytics-flow.js` | Feature `0008` (Analytics Read Model, L3) | Alejandro |
+| 5 | `flows/05-accessibility-flow.js` | Feature `0009` (URL Accessibility, L1) | Alejandro |
 
 ## How to Add Your Feature Flow (3 Steps)
 
