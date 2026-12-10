@@ -5,40 +5,40 @@ registerFlow({
   subtitle: "Closed Spring Modulith modules (links, clicks, analytics, streaming) communicating solely via domain events",
   feature: "All Features (0004–0009)",
   owner: "Group I",
-  viewBox: "0 0 780 236",
+  viewBox: "0 0 880 266",
 
   frames: [
-    { x: 156, y: 8, w: 336, h: 110, label: "links module (bounded context)" }
+    { x: 172, y: 8, w: 382, h: 112, label: "links module (bounded context)" }
   ],
 
   nodes: [
-    { id: "clients", x: 8, y: 12, w: 124, h: 62, title: "Clients", lines: ["HTTP · CSV · SSE"] },
-    { id: "nginx", x: 8, y: 112, w: 124, h: 88, title: "Nginx LB (:8080)", lines: ["app1 & app2", "SSE buffering off"] },
-    { id: "entry", x: 166, y: 32, w: 100, h: 76, title: "0004 CSV", lines: ["POST /upload", "& /api/link"] },
-    { id: "validation", x: 274, y: 32, w: 102, h: 76, title: "0009 + 0005", lines: ["Reachability", "Safe Browsing"] },
-    { id: "expiry", x: 384, y: 32, w: 98, h: 76, title: "0006 Expiry", lines: ["410 Gone &", "ShedLock"] },
-    { id: "clicks", x: 156, y: 138, w: 146, h: 72, title: "clicks module", lines: ["RecordClick", "Idempotent log"] },
-    { id: "postgres", x: 324, y: 138, w: 168, h: 72, title: "PostgreSQL + Outbox", lines: ["links · clicks · stats", "shedlock · outbox"] },
-    { id: "analytics", x: 520, y: 8, w: 252, h: 66, title: "analytics module (0008)", lines: ["GET /api/stats/{hash} · Read model", "SHA-256 unique visitors · 60s rate"] },
-    { id: "rabbitmq", x: 520, y: 94, w: 122, h: 76, title: "RabbitMQ", lines: ["Fanout", "live-clicks"] },
-    { id: "streaming", x: 654, y: 94, w: 118, h: 116, title: "0007 streaming", lines: ["SSE Fan-Out", "/api/streaming", "app1 & app2"] }
+    { id: "clients", x: 12, y: 16, w: 132, h: 66, title: "Clients", lines: ["HTTP · CSV · SSE"] },
+    { id: "nginx", x: 12, y: 124, w: 132, h: 90, title: "Nginx LB (:8080)", lines: ["app1 & app2", "SSE buffering off"] },
+    { id: "entry", x: 184, y: 34, w: 102, h: 74, title: "0004 CSV", lines: ["POST /upload", "& /api/link"] },
+    { id: "validation", x: 308, y: 34, w: 112, h: 74, title: "0009 + 0005", lines: ["Reachability", "Safe Browsing"] },
+    { id: "expiry", x: 442, y: 34, w: 100, h: 74, title: "0006 Expiry", lines: ["410 Gone &", "ShedLock"] },
+    { id: "clicks", x: 172, y: 158, w: 158, h: 74, title: "clicks module", lines: ["RecordClick", "Idempotent log"] },
+    { id: "postgres", x: 364, y: 158, w: 190, h: 74, title: "PostgreSQL + Outbox", lines: ["links · clicks · stats", "shedlock · outbox"] },
+    { id: "analytics", x: 590, y: 16, w: 278, h: 74, title: "analytics module (0008)", lines: ["GET /api/stats/{hash} · Read model", "SHA-256 unique visitors · 60s rate"] },
+    { id: "rabbitmq", x: 590, y: 118, w: 130, h: 78, title: "RabbitMQ", lines: ["Fanout", "live-clicks"] },
+    { id: "streaming", x: 746, y: 118, w: 122, h: 114, title: "0007 streaming", lines: ["SSE Fan-Out", "/api/streaming", "app1 & app2"] }
   ],
 
   edges: [
-    { id: "clients-nginx", d: "M 54 74 L 54 112" },
-    { id: "nginx-clients", d: "M 86 112 L 86 74" },
-    { id: "nginx-links", d: "M 132 142 L 145 142 L 145 70 L 166 70" },
-    { id: "nginx-expiry", d: "M 132 162 L 150 162 L 150 124 L 414 124 L 414 108" },
-    { id: "entry-validation", d: "M 266 70 L 274 70" },
-    { id: "validation-expiry", d: "M 376 70 L 384 70" },
-    { id: "expiry-postgres", d: "M 454 108 L 454 138" },
-    { id: "links-analytics", d: "M 492 40 L 520 40" },
-    { id: "links-clicks", d: "M 402 108 L 402 126 L 229 126 L 229 138" },
-    { id: "clicks-postgres", d: "M 302 174 L 324 174" },
-    { id: "analytics-postgres", d: "M 554 74 L 554 84 L 505 84 L 505 154 L 492 154" },
-    { id: "postgres-rabbitmq", d: "M 492 182 L 512 182 L 512 132 L 520 132" },
-    { id: "rabbitmq-streaming", d: "M 642 132 L 654 132" },
-    { id: "streaming-nginx", d: "M 713 210 L 713 226 L 70 226 L 70 200" }
+    { id: "clients-nginx", d: "M 62 82 L 62 124" },
+    { id: "nginx-clients", d: "M 94 124 L 94 82" },
+    { id: "nginx-links", d: "M 144 154 L 158 154 L 158 71 L 184 71" },
+    { id: "nginx-expiry", d: "M 144 176 L 160 176 L 160 130 L 474 130 L 474 108" },
+    { id: "entry-validation", d: "M 286 71 L 308 71" },
+    { id: "validation-expiry", d: "M 420 71 L 442 71" },
+    { id: "expiry-postgres", d: "M 508 108 L 508 158" },
+    { id: "links-analytics", d: "M 554 53 L 590 53" },
+    { id: "links-clicks", d: "M 456 108 L 456 142 L 251 142 L 251 158" },
+    { id: "clicks-postgres", d: "M 330 195 L 364 195" },
+    { id: "analytics-postgres", d: "M 624 90 L 624 102 L 570 102 L 570 180 L 554 180" },
+    { id: "postgres-rabbitmq", d: "M 554 206 L 572 206 L 572 157 L 590 157" },
+    { id: "rabbitmq-streaming", d: "M 720 157 L 746 157" },
+    { id: "streaming-nginx", d: "M 807 232 L 807 252 L 78 252 L 78 214" }
   ],
 
   scenarios: [

@@ -5,34 +5,34 @@ registerFlow({
   subtitle: "From HTTP redirect (GET /{hash}) in links to RabbitMQ fan-out via clicks & Spring Modulith outbox",
   feature: "Feature 0007",
   owner: "Angelo",
-  viewBox: "0 0 760 218",
+  viewBox: "0 0 820 238",
 
   nodes: [
-    { id: "user", x: 8, y: 10, w: 94, h: 58, title: "User", lines: ["GET /1001"] },
-    { id: "ctrl", x: 126, y: 10, w: 136, h: 58, title: "LinkController", lines: ["IP -> SHA-256"] },
-    { id: "svc", x: 288, y: 8, w: 158, h: 64, title: "LinkService (links)", lines: ["DB + expiry check", "307 or 410 Gone"] },
-    { id: "analytics", x: 494, y: 8, w: 258, h: 58, title: "analytics (0008 — parallel)", lines: ["ClickLogged + LinkVisitedEvent"] },
-    { id: "expired", x: 8, y: 124, w: 140, h: 58, title: "410 Gone / 404", lines: ["Stop: no click"] },
-    { id: "recorder", x: 172, y: 124, w: 134, h: 58, title: "ClickRecorder", lines: ["clicks · listener"] },
-    { id: "recsvc", x: 328, y: 124, w: 142, h: 58, title: "RecordClickService", lines: ["Idempotency check"] },
-    { id: "postgres", x: 492, y: 124, w: 136, h: 58, title: "Postgres + Outbox", lines: ["click + publication"] },
-    { id: "rabbitmq", x: 648, y: 124, w: 104, h: 58, title: "RabbitMQ", lines: ["Fanout"] }
+    { id: "user", x: 12, y: 14, w: 96, h: 64, title: "User", lines: ["GET /1001"] },
+    { id: "ctrl", x: 136, y: 14, w: 142, h: 64, title: "LinkController", lines: ["IP -> SHA-256"] },
+    { id: "svc", x: 306, y: 12, w: 170, h: 68, title: "LinkService (links)", lines: ["DB + expiry check", "307 or 410 Gone"] },
+    { id: "analytics", x: 526, y: 14, w: 282, h: 64, title: "analytics (0008 — parallel)", lines: ["ClickLogged + LinkVisitedEvent"] },
+    { id: "expired", x: 12, y: 138, w: 146, h: 64, title: "410 Gone / 404", lines: ["Stop: no click"] },
+    { id: "recorder", x: 186, y: 138, w: 142, h: 64, title: "ClickRecorder", lines: ["clicks · listener"] },
+    { id: "recsvc", x: 356, y: 138, w: 152, h: 64, title: "RecordClickService", lines: ["Idempotency check"] },
+    { id: "postgres", x: 536, y: 138, w: 144, h: 64, title: "Postgres + Outbox", lines: ["click + publication"] },
+    { id: "rabbitmq", x: 708, y: 138, w: 100, h: 64, title: "RabbitMQ", lines: ["Fanout"] }
   ],
 
   edges: [
-    { id: "user-ctrl", d: "M 102 38 L 126 38" },
-    { id: "ctrl-svc", d: "M 262 38 L 288 38" },
-    { id: "svc-analytics", d: "M 446 36 L 494 36" },
-    { id: "svc-expired", d: "M 332 72 L 332 98 L 78 98 L 78 124" },
-    { id: "svc-recorder", d: "M 384 72 L 384 98 L 239 98 L 239 124" },
-    { id: "rec-service", d: "M 306 154 L 328 154" },
-    { id: "service-pg", d: "M 470 154 L 492 154" },
-    { id: "pg-rmq", d: "M 628 154 L 648 154" }
+    { id: "user-ctrl", d: "M 108 46 L 136 46" },
+    { id: "ctrl-svc", d: "M 278 46 L 306 46" },
+    { id: "svc-analytics", d: "M 476 46 L 526 46" },
+    { id: "svc-expired", d: "M 354 80 L 354 100 L 85 100 L 85 138" },
+    { id: "svc-recorder", d: "M 426 80 L 426 116 L 257 116 L 257 138" },
+    { id: "rec-service", d: "M 328 170 L 356 170" },
+    { id: "service-pg", d: "M 508 170 L 536 170" },
+    { id: "pg-rmq", d: "M 680 170 L 708 170" }
   ],
 
   note: {
-    x: 380,
-    y: 208,
+    x: 410,
+    y: 226,
     text: "307 Redirect returns immediately to the User while clicks and analytics process in the background"
   },
 

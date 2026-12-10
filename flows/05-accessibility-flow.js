@@ -6,19 +6,19 @@ registerFlow({
   feature: "Feature 0009 · Level 1",
   owner: "Alejandro",
   shortcut: "9",
-  viewBox: "0 0 900 270",
+  viewBox: "0 0 1050 310",
 
   nodes: [
-    { id: "client", x: 8, y: 10, w: 132, h: 58, title: "Client", lines: ["POST /api/link"] },
-    { id: "controller", x: 172, y: 10, w: 160, h: 64, title: "LinkController", lines: ["create(url, expiresAt)", "@ExceptionHandler"] },
-    { id: "service", x: 364, y: 10, w: 170, h: 64, title: "LinkService.create", lines: ["@Transactional", "trim + require"] },
-    { id: "validator", x: 548, y: 10, w: 222, h: 110, title: "HttpUrlAccessibilityValidator", lines: ["1. syntax http/https + host", "2. HEAD: accept 2xx/3xx", "3. 405/501/403 → retry GET", "4. GET: accept 2xx/3xx", "timeouts: 2 s / 3 s"] },
-    { id: "target", x: 784, y: 10, w: 116, h: 84, title: "Target server", lines: ["HEAD / GET", "2xx / 3xx OK", "else → fail"] },
+    { id: "client", x: 14, y: 24, w: 132, h: 68, title: "Client", lines: ["POST /api/link"] },
+    { id: "controller", x: 174, y: 24, w: 168, h: 68, title: "LinkController", lines: ["create(url, expiresAt)", "@ExceptionHandler"] },
+    { id: "service", x: 370, y: 24, w: 176, h: 68, title: "LinkService.create", lines: ["@Transactional", "trim + require"] },
+    { id: "validator", x: 574, y: 12, w: 268, h: 128, title: "HttpUrlAccessibilityValidator", lines: ["1. syntax http/https + host", "2. HEAD: accept 2xx/3xx", "3. 405/501/403 → retry GET", "4. GET: accept 2xx/3xx", "timeouts: 2 s / 3 s"] },
+    { id: "target", x: 870, y: 24, w: 164, h: 84, title: "Target server", lines: ["HEAD / GET", "2xx / 3xx OK", "else → fail"] },
 
-    { id: "error", x: 172, y: 150, w: 150, h: 64, title: "400 ProblemDetail", lines: ["Invalid URL", "Not Reachable"] },
-    { id: "db", x: 348, y: 150, w: 180, h: 76, title: "PostgreSQL", lines: ["short_url", "event_publication"] },
-    { id: "event", x: 552, y: 150, w: 170, h: 86, title: "ShortUrlCreatedEvent", lines: ["published by links", "delivered after commit"] },
-    { id: "analytics", x: 746, y: 150, w: 146, h: 86, title: "LinkStatsListener", lines: ["analytics · onCreated", "inserts link_stats"] }
+    { id: "error", x: 174, y: 186, w: 168, h: 76, title: "400 ProblemDetail", lines: ["Invalid URL", "Not Reachable"] },
+    { id: "db", x: 370, y: 186, w: 176, h: 78, title: "PostgreSQL", lines: ["short_url", "event_publication"] },
+    { id: "event", x: 578, y: 186, w: 198, h: 82, title: "ShortUrlCreatedEvent", lines: ["published by links", "delivered after commit"] },
+    { id: "analytics", x: 822, y: 186, w: 188, h: 82, title: "LinkStatsListener", lines: ["analytics · onCreated", "inserts link_stats"] }
   ],
 
   edges: [
@@ -26,15 +26,15 @@ registerFlow({
     { id: "controller-service", from: "controller", to: "service" },
     { id: "service-validator", from: "service", to: "validator" },
     { id: "validator-target", from: "validator", to: "target" },
-    { id: "service-error", from: "service", to: "error" },
-    { id: "service-db", from: "service", to: "db" },
-    { id: "service-event", from: "service", to: "event" },
+    { id: "service-error", d: "M 418 92 L 418 148 L 258 148 L 258 186" },
+    { id: "service-db", d: "M 458 92 L 458 186" },
+    { id: "service-event", d: "M 498 92 L 498 160 L 677 160 L 677 186" },
     { id: "event-analytics", from: "event", to: "analytics" }
   ],
 
   note: {
-    x: 450,
-    y: 258,
+    x: 525,
+    y: 296,
     text: "Level 1: the POST waits for the external probe; timeouts bound the wait but do not free the request thread"
   },
 

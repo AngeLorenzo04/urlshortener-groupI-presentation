@@ -8,32 +8,36 @@
 </head>
 <body>
   <main class="container" id="app">
-    <header class="header">
-      <div>
-        <div class="meta-row">
-          <span id="flow-feature" class="meta-pill"></span>
-          <span id="flow-owner" class="meta-pill meta-muted"></span>
-        </div>
-        <h1 id="flow-title" class="title">Loading presentation...</h1>
-        <p id="flow-subtitle" class="subtitle"></p>
+    <div class="top-bar">
+      <div class="brand-row">
+        <span class="brand-badge">Group I &middot; URL Shortener</span>
+        <span id="flow-position" class="slide-position">1 / 7</span>
       </div>
-      <div class="header-right">
-        <nav id="flow-tabs" class="nav-actions" aria-label="Flow navigation"></nav>
-        <div class="util-actions">
-          <button id="btn-grid" type="button" title="Toggle coordinate grid (G)">Grid</button>
-          <button id="btn-fullscreen" type="button" title="Toggle fullscreen (F)">Fullscreen</button>
-          <button id="btn-theme" type="button" aria-label="Toggle color theme">Dark Mode</button>
-        </div>
+      <div class="util-actions">
+        <button id="btn-grid" type="button" title="Toggle coordinate grid (G)">Grid</button>
+        <button id="btn-fullscreen" type="button" title="Toggle fullscreen (F)">Fullscreen</button>
+        <button id="btn-theme" type="button" aria-label="Toggle color theme">Dark Mode</button>
       </div>
+    </div>
+
+    <nav id="flow-tabs" class="flow-tabs" aria-label="Flow navigation"></nav>
+
+    <header class="slide-header">
+      <div class="meta-row">
+        <span id="flow-feature" class="meta-pill"></span>
+        <span id="flow-owner" class="meta-pill meta-muted"></span>
+      </div>
+      <h1 id="flow-title" class="title">Loading presentation...</h1>
+      <p id="flow-subtitle" class="subtitle"></p>
     </header>
 
     <section class="controls" aria-label="Scenario and step controls">
-      <div id="scenario-buttons" class="btn-group"></div>
-      <div class="btn-group">
+      <div id="scenario-buttons" class="btn-group scenario-group"></div>
+      <div class="btn-group playback-group">
         <button id="btn-prev" type="button" aria-label="Previous step">&#9664; Prev</button>
         <span id="step-counter" class="step-counter">Step 1 / 1</span>
         <button id="btn-next" type="button" aria-label="Next step">Next &#9654;</button>
-        <button id="btn-play" type="button">Play</button>
+        <button id="btn-play" type="button">&#9654; Play</button>
       </div>
     </section>
 
@@ -41,12 +45,16 @@
       <svg id="flow-svg" role="img" aria-label="Interactive architecture flow diagram"></svg>
     </section>
 
-    <section class="step-card" aria-live="polite">
+    <section class="step-card" id="step-card" aria-live="polite">
+      <div class="step-progress" aria-hidden="true">
+        <div id="step-progress-fill" class="step-progress-fill"></div>
+      </div>
       <div class="step-card-header">
         <span id="step-title" class="step-title"></span>
         <span id="step-badge" class="step-badge"></span>
       </div>
       <p id="step-desc" class="step-desc"></p>
+      <div id="step-dots" class="step-dots" aria-label="Jump to step"></div>
     </section>
 
     <footer class="footer-hint">

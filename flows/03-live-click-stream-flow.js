@@ -5,40 +5,40 @@ registerFlow({
   subtitle: "Cross-replica real-time SSE fan-out across app1 and app2 behind Nginx",
   feature: "Feature 0007",
   owner: "Angelo",
-  viewBox: "0 0 760 214",
+  viewBox: "0 0 800 232",
 
   nodes: [
-    { id: "clientA", x: 8, y: 10, w: 128, h: 58, title: "Client A", lines: ["Listening SSE"] },
-    { id: "clientB", x: 8, y: 114, w: 128, h: 58, title: "Client B", lines: ["Clicks /{hash}"] },
-    { id: "nginx", x: 172, y: 34, w: 126, h: 106, title: "Nginx (:8080)", lines: ["Round-robin", "buffering off"] },
-    { id: "app1", x: 336, y: 10, w: 166, h: 64, title: "app1 (streaming)", lines: ["SSE in RAM"] },
-    { id: "app2", x: 336, y: 110, w: 166, h: 64, title: "app2 (links + clicks)", lines: ["Records click"] },
-    { id: "rabbitmq", x: 542, y: 10, w: 210, h: 76, title: "RabbitMQ (Fanout)", lines: ["Exchange: live-clicks", "Queues: app1 & app2"] },
-    { id: "postgres", x: 542, y: 114, w: 210, h: 76, title: "PostgreSQL", lines: ["Click + Outbox", "(event_publication)"] }
+    { id: "clientA", x: 12, y: 14, w: 132, h: 64, title: "Client A", lines: ["Listening SSE"] },
+    { id: "clientB", x: 12, y: 122, w: 132, h: 64, title: "Client B", lines: ["Clicks /{hash}"] },
+    { id: "nginx", x: 184, y: 40, w: 132, h: 112, title: "Nginx (:8080)", lines: ["Round-robin", "buffering off"] },
+    { id: "app1", x: 358, y: 14, w: 176, h: 66, title: "app1 (streaming)", lines: ["SSE in RAM"] },
+    { id: "app2", x: 358, y: 118, w: 176, h: 66, title: "app2 (links + clicks)", lines: ["Records click"] },
+    { id: "rabbitmq", x: 576, y: 14, w: 212, h: 76, title: "RabbitMQ (Fanout)", lines: ["Exchange: live-clicks", "Queues: app1 & app2"] },
+    { id: "postgres", x: 576, y: 118, w: 212, h: 76, title: "PostgreSQL", lines: ["Click + Outbox", "(event_publication)"] }
   ],
 
   edges: [
-    { id: "ca-nginx", d: "M 136 28 L 172 48" },
-    { id: "nginx-app1", d: "M 298 48 L 336 28" },
-    { id: "cb-nginx", d: "M 136 144 L 172 124" },
-    { id: "nginx-app2", d: "M 298 124 L 336 144" },
-    { id: "app2-pg", d: "M 502 152 L 542 152" },
-    { id: "pg-rmq", d: "M 647 114 L 647 88" },
-    { id: "rmq-app1", d: "M 542 36 L 502 36" },
-    { id: "rmq-app2", d: "M 542 66 L 520 66 L 520 128 L 502 128" },
-    { id: "app1-nginx", d: "M 336 48 L 298 68" },
-    { id: "nginx-ca", d: "M 172 68 L 136 48" }
+    { id: "ca-nginx", d: "M 144 36 L 184 56" },
+    { id: "nginx-app1", d: "M 316 56 L 358 36" },
+    { id: "cb-nginx", d: "M 144 154 L 184 134" },
+    { id: "nginx-app2", d: "M 316 134 L 358 154" },
+    { id: "app2-pg", d: "M 534 154 L 576 154" },
+    { id: "pg-rmq", d: "M 682 118 L 682 90" },
+    { id: "rmq-app1", d: "M 576 38 L 534 38" },
+    { id: "rmq-app2", d: "M 576 68 L 555 68 L 555 134 L 534 134" },
+    { id: "app1-nginx", d: "M 358 56 L 316 76" },
+    { id: "nginx-ca", d: "M 184 76 L 144 56" }
   ],
 
   blockedIndicator: {
-    d: "M 419 110 L 419 76",
-    cx: 419,
-    cy: 92
+    d: "M 446 118 L 446 80",
+    cx: 446,
+    cy: 99
   },
 
   note: {
-    x: 235,
-    y: 200,
+    x: 400,
+    y: 220,
     text: "All traffic on http://localhost:8080 enters through Nginx"
   },
 

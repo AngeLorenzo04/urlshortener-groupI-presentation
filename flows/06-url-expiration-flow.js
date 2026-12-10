@@ -6,18 +6,23 @@ registerFlow({
   feature: "Feature 0006 | Weight 13",
   owner: "Group I",
   shortcut: "6",
-  viewBox: "0 0 1000 280",
+  viewBox: "0 0 1080 302",
+
+  frames: [
+    { x: 10, y: 8, w: 852, h: 114, label: "links module — scheduled expiration sweep" },
+    { x: 460, y: 146, w: 610, h: 114, label: "analytics module — retain expiry metadata" }
+  ],
 
   nodes: [
-    { id: "sweep", x: 10, y: 25, w: 160, h: 72, title: "ExpiredShortUrlSweep", lines: ["daily @Scheduled", "ShedLock"] },
-    { id: "deleteService", x: 205, y: 25, w: 175, h: 72, title: "DeleteExpiredShortUrlsService", lines: ["transactional use case", "find -> publish -> delete"] },
-    { id: "urlPersistence", x: 415, y: 25, w: 175, h: 72, title: "Short URL persistence", lines: ["JpaShortUrlStore + repository", "find expired / delete by hash"] },
-    { id: "urlDb", x: 625, y: 25, w: 140, h: 72, title: "PostgreSQL", lines: ["short_url"] },
+    { id: "sweep", x: 22, y: 34, w: 168, h: 74, title: "ExpiredShortUrlSweep", lines: ["daily @Scheduled", "ShedLock"] },
+    { id: "deleteService", x: 216, y: 34, w: 226, h: 74, title: "DeleteExpiredShortUrlsService", lines: ["transactional use case", "find -> publish -> delete"] },
+    { id: "urlPersistence", x: 468, y: 34, w: 220, h: 74, title: "Short URL persistence", lines: ["JpaShortUrlStore + repository", "find expired / delete by hash"] },
+    { id: "urlDb", x: 714, y: 34, w: 136, h: 74, title: "PostgreSQL", lines: ["short_url"] },
 
-    { id: "event", x: 205, y: 155, w: 175, h: 72, title: "ShortUrlExpiredEvent", lines: ["hash + expiresAt", "Modulith publication"] },
-    { id: "analytics", x: 415, y: 155, w: 175, h: 72, title: "Analytics event handling", lines: ["LinkStatsListener", "LinkStatsService.onExpired"] },
-    { id: "statsPersistence", x: 625, y: 155, w: 175, h: 72, title: "Analytics persistence", lines: ["JpaLinkStatsStore + repository", "mark expiry in link_stats"] },
-    { id: "statsDb", x: 835, y: 155, w: 140, h: 72, title: "PostgreSQL", lines: ["link_stats retained"] }
+    { id: "event", x: 216, y: 172, w: 226, h: 74, title: "ShortUrlExpiredEvent", lines: ["hash + expiresAt", "Modulith publication"] },
+    { id: "analytics", x: 472, y: 172, w: 194, h: 74, title: "Analytics event handling", lines: ["LinkStatsListener", "LinkStatsService.onExpired"] },
+    { id: "statsPersistence", x: 692, y: 172, w: 220, h: 74, title: "Analytics persistence", lines: ["JpaLinkStatsStore + repository", "mark expiry in link_stats"] },
+    { id: "statsDb", x: 938, y: 172, w: 120, h: 74, title: "PostgreSQL", lines: ["link_stats retained"] }
   ],
 
   edges: [
@@ -31,8 +36,8 @@ registerFlow({
   ],
 
   note: {
-    x: 500,
-    y: 270,
+    x: 540,
+    y: 288,
     text: "The event carries expiresAt so Analytics can retain it after the short_url row is deleted"
   },
 

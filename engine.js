@@ -5,6 +5,7 @@
   const flows = window.PRESENTATION_FLOWS || [];
 
   const appEl = document.getElementById("app");
+  const flowPositionEl = document.getElementById("flow-position");
   const flowTitleEl = document.getElementById("flow-title");
   const flowSubtitleEl = document.getElementById("flow-subtitle");
   const flowFeatureEl = document.getElementById("flow-feature");
@@ -13,6 +14,9 @@
   const scenarioButtonsEl = document.getElementById("scenario-buttons");
   const svgEl = document.getElementById("flow-svg");
   const stepCounterEl = document.getElementById("step-counter");
+  const stepCardEl = document.getElementById("step-card");
+  const stepProgressFillEl = document.getElementById("step-progress-fill");
+  const stepDotsEl = document.getElementById("step-dots");
   const stepTitleEl = document.getElementById("step-title");
   const stepBadgeEl = document.getElementById("step-badge");
   const stepDescEl = document.getElementById("step-desc");
@@ -56,8 +60,9 @@
     if (playTimer) {
       clearInterval(playTimer);
       playTimer = null;
-      btnPlay.textContent = "Play";
     }
+    btnPlay.textContent = "\u25B6 Play";
+    btnPlay.classList.remove("btn-primary");
   }
 
   function togglePlay() {
@@ -71,7 +76,8 @@
       currentStepIndex = 0;
       renderStepState();
     }
-    btnPlay.textContent = "Pause";
+    btnPlay.textContent = "\u23F8 Pause";
+    btnPlay.classList.add("btn-primary");
     playTimer = setInterval(() => {
       if (currentStepIndex < scenario.steps.length - 1) {
         currentStepIndex += 1;
@@ -164,7 +170,13 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `nav-tab ${index === currentFlowIndex ? "active" : ""}`;
-      btn.textContent = `${index + 1}. ${flow.tabLabel}`;
+      const numSpan = document.createElement("span");
+      numSpan.className = "tab-num";
+      numSpan.textContent = flow.shortcut || String(index + 1);
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = flow.tabLabel;
+      btn.appendChild(numSpan);
+      btn.appendChild(labelSpan);
       btn.addEventListener("click", () => selectFlow(index));
       flowTabsEl.appendChild(btn);
     });
@@ -197,6 +209,24 @@
     svgEl.innerHTML = "";
 
     const defs = svgCreate("defs");
+    const shadowFilter = svgCreate("filter", {
+      id: "node-shadow",
+      x: "-8%",
+      y: "-8%",
+      width: "116%",
+      height: "124%"
+    });
+    shadowFilter.appendChild(
+      svgCreate("feDropShadow", {
+        dx: 0,
+        dy: 2,
+        stdDeviation: 2.5,
+        "flood-color": "#0f172a",
+        "flood-opacity": 0.08
+      })
+    );
+    defs.appendChild(shadowFilter);
+
     const markers = [
       ["arrow-muted", "var(--border)"],
       ["arrow-primary", "var(--primary)"],
@@ -219,6 +249,8 @@
     svgEl.appendChild(defs);
     svgEl.appendChild(buildGridLayer(viewBox));
 
+    const SVG_FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
     if (Array.isArray(flow.frames)) {
       for (const frame of flow.frames) {
         svgEl.appendChild(
@@ -227,16 +259,18 @@
             y: frame.y,
             width: frame.w,
             height: frame.h,
-            rx: 10,
+            rx: 12,
             class: "module-frame"
           })
         );
         if (frame.label) {
           const text = svgCreate("text", {
             x: frame.x + 12,
-            y: frame.y + 16,
-            "font-size": 12,
+            y: frame.y + 17,
+            "font-family": SVG_FONT,
+            "font-size": 11,
             "font-weight": 700,
+            "letter-spacing": "0.02em",
             fill: "var(--text-muted)"
           });
           text.textContent = frame.label;
@@ -319,7 +353,9 @@
         x: flow.note.x,
         y: flow.note.y,
         "text-anchor": "middle",
+        "font-family": SVG_FONT,
         "font-size": 12,
+        "font-style": "italic",
         fill: "var(--text-muted)"
       });
       noteEl.textContent = flow.note.text;
@@ -334,33 +370,58 @@
           y: node.y,
           width: node.w,
           height: node.h,
-          rx: 8,
-          class: "node-box"
+          rx: 10,
+          class: "node-box",
+          filter: "url(#node-shadow)"
         })
       );
 
       const allLines = [{ text: node.title, bold: true }].concat(
         (node.lines || []).map((line) => ({ text: line, bold: false }))
       );
-      const lineSpacing = allLines.length >= 4 ? 19 : 18;
+      const maxSpan = Math.max(16, node.h - 20);
+      const lineSpacing =
+        allLines.length > 1
+          ? Math.min(18.5, Math.max(13, maxSpan / (allLines.length - 1)))
+          : 18;
       const blockHeight = (allLines.length - 1) * lineSpacing;
       const startY = node.y + node.h / 2 - blockHeight / 2 + 4;
       const centerX = node.x + node.w / 2;
+      const maxTextWidth = Math.max(24, node.w - 16);
 
+      const textEls = [];
       allLines.forEach((lineObj, i) => {
+        const baseFontSize = lineObj.bold ? 12.5 : 11.5;
         const textEl = svgCreate("text", {
           x: centerX,
           y: Math.round(startY + i * lineSpacing),
           "text-anchor": "middle",
-          "font-size": 12,
+          "font-family": SVG_FONT,
+          "font-size": baseFontSize,
           "font-weight": lineObj.bold ? 700 : 400,
           fill: lineObj.bold ? "var(--text)" : "var(--text-muted)"
         });
         textEl.textContent = lineObj.text;
         group.appendChild(textEl);
+        textEls.push({ textEl, baseFontSize });
       });
 
       svgEl.appendChild(group);
+
+      // Guard against cross-platform font metric differences overflowing a box
+      for (const { textEl, baseFontSize } of textEls) {
+        if (typeof textEl.getComputedTextLength === "function") {
+          const len = textEl.getComputedTextLength();
+          if (len > maxTextWidth) {
+            const scaled = Math.max(9.5, Number(((baseFontSize * maxTextWidth) / len).toFixed(2)));
+            textEl.setAttribute("font-size", scaled);
+            if (textEl.getComputedTextLength() > maxTextWidth) {
+              textEl.setAttribute("textLength", String(maxTextWidth));
+              textEl.setAttribute("lengthAdjust", "spacingAndGlyphs");
+            }
+          }
+        }
+      }
     }
   }
 
@@ -372,6 +433,32 @@
     stepCounterEl.textContent = `Step ${currentStepIndex + 1} / ${scenario.steps.length}`;
     btnPrev.disabled = currentStepIndex === 0;
     btnNext.disabled = currentStepIndex === scenario.steps.length - 1;
+
+    if (stepCardEl) {
+      stepCardEl.dataset.state = step.badgeType || "primary";
+    }
+    if (stepProgressFillEl) {
+      const pct = ((currentStepIndex + 1) / scenario.steps.length) * 100;
+      stepProgressFillEl.style.width = `${pct}%`;
+    }
+    if (stepDotsEl) {
+      stepDotsEl.innerHTML = "";
+      scenario.steps.forEach((s, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "step-dot";
+        if (idx < currentStepIndex) dot.classList.add("completed");
+        if (idx === currentStepIndex) dot.classList.add("active");
+        dot.setAttribute("aria-label", `Go to step ${idx + 1}: ${s.title}`);
+        dot.title = s.title;
+        dot.addEventListener("click", () => {
+          stopPlayback();
+          currentStepIndex = idx;
+          renderStepState();
+        });
+        stepDotsEl.appendChild(dot);
+      });
+    }
 
     stepTitleEl.textContent = step.title;
     stepDescEl.textContent = step.desc;
@@ -464,6 +551,9 @@
     flowSubtitleEl.textContent = flow.subtitle || "";
     flowFeatureEl.textContent = flow.feature || "Feature Flow";
     flowOwnerEl.textContent = flow.owner ? `Owner: ${flow.owner}` : "Group I";
+    if (flowPositionEl) {
+      flowPositionEl.textContent = `${currentFlowIndex + 1} / ${flows.length}`;
+    }
 
     renderTabs();
     renderScenarioButtons();
@@ -482,11 +572,18 @@
 
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
-      (appEl.requestFullscreen || document.documentElement.requestFullscreen).call(document.documentElement);
+      (document.documentElement.requestFullscreen || appEl.requestFullscreen).call(document.documentElement);
     } else if (document.exitFullscreen) {
       document.exitFullscreen();
     }
   }
+
+  document.addEventListener("fullscreenchange", () => {
+    if (btnFullscreen) {
+      btnFullscreen.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+      btnFullscreen.classList.toggle("btn-primary", Boolean(document.fullscreenElement));
+    }
+  });
 
   btnPrev.addEventListener("click", () => {
     stopPlayback();

@@ -6,19 +6,19 @@ registerFlow({
   feature: "Feature 0008 · Level 3",
   owner: "Alejandro",
   shortcut: "8",
-  viewBox: "0 0 900 270",
+  viewBox: "0 0 1060 296",
 
   nodes: [
-    { id: "client", x: 8, y: 10, w: 150, h: 76, title: "Client", lines: ["POST /api/link", "GET /{hash}", "GET /api/stats/{hash}"] },
-    { id: "controller", x: 172, y: 10, w: 150, h: 58, title: "LinkController", lines: ["create / redirect"] },
-    { id: "links", x: 354, y: 8, w: 164, h: 64, title: "LinkService (links)", lines: ["@Transactional", "publish domain events"] },
-    { id: "registry", x: 550, y: 8, w: 164, h: 64, title: "event_publication", lines: ["Modulith registry", "1 row per listener"] },
-    { id: "listener", x: 746, y: 8, w: 146, h: 64, title: "LinkStatsListener", lines: ["@ApplicationModuleListener", "async · REQUIRES_NEW"] },
+    { id: "client", x: 14, y: 16, w: 166, h: 84, title: "Client", lines: ["POST /api/link", "GET /{hash}", "GET /api/stats/{hash}"] },
+    { id: "controller", x: 206, y: 16, w: 168, h: 84, title: "LinkController", lines: ["create / redirect"] },
+    { id: "links", x: 400, y: 16, w: 224, h: 84, title: "LinkService (links)", lines: ["@Transactional", "publish domain events"] },
+    { id: "registry", x: 650, y: 16, w: 186, h: 84, title: "event_publication", lines: ["Modulith registry", "1 row per listener"] },
+    { id: "listener", x: 862, y: 16, w: 184, h: 84, title: "LinkStatsListener", lines: ["@ApplicationModuleListener", "async · REQUIRES_NEW"] },
 
-    { id: "statsctl", x: 172, y: 154, w: 150, h: 64, title: "AnalyticsController", lines: ["GET /api/stats/{hash}"] },
-    { id: "service", x: 354, y: 154, w: 164, h: 64, title: "LinkStatsService", lines: ["onCreated · onClick", "onVisited · findByHash"] },
-    { id: "store", x: 550, y: 150, w: 176, h: 72, title: "JpaLinkStatsStore", lines: ["processed dedup", "atomic upserts"] },
-    { id: "db", x: 758, y: 146, w: 134, h: 84, title: "PostgreSQL", lines: ["link_stats", "unique_visitor", "click_window"] }
+    { id: "statsctl", x: 206, y: 168, w: 168, h: 84, title: "AnalyticsController", lines: ["GET /api/stats/{hash}"] },
+    { id: "service", x: 400, y: 168, w: 224, h: 84, title: "LinkStatsService", lines: ["onCreated · onClick", "onVisited · findByHash"] },
+    { id: "store", x: 650, y: 168, w: 186, h: 84, title: "JpaLinkStatsStore", lines: ["processed dedup", "atomic upserts"] },
+    { id: "db", x: 862, y: 168, w: 184, h: 84, title: "PostgreSQL", lines: ["link_stats", "unique_visitor", "click_window"] }
   ],
 
   edges: [
@@ -26,16 +26,16 @@ registerFlow({
     { id: "controller-links", from: "controller", to: "links" },
     { id: "links-registry", from: "links", to: "registry" },
     { id: "registry-listener", from: "registry", to: "listener" },
-    { id: "listener-service", from: "listener", to: "service" },
+    { id: "listener-service", d: "M 954 100 L 954 134 L 512 134 L 512 168" },
     { id: "service-store", from: "service", to: "store" },
     { id: "store-db", from: "store", to: "db" },
-    { id: "client-statsctl", from: "client", to: "statsctl" },
+    { id: "client-statsctl", d: "M 97 100 L 97 210 L 206 210" },
     { id: "statsctl-service", from: "statsctl", to: "service" }
   ],
 
   note: {
-    x: 450,
-    y: 258,
+    x: 530,
+    y: 282,
     text: "Level 3: the redirect returns before analytics writes; consumers deduplicate by eventId and use atomic upserts"
   },
 
@@ -43,9 +43,9 @@ registerFlow({
     {
       label: "Create link (seed stats)",
       nodeOverrides: {
-        client: { h: 58, lines: ["POST /api/link"] },
+        client: { lines: ["POST /api/link"] },
         controller: { lines: ["create(url, expiresAt)"] },
-        links: { h: 84, lines: ["@Transactional", "validate + insert", "publish ShortUrlCreatedEvent"] },
+        links: { lines: ["@Transactional", "validate + insert", "publish ShortUrlCreatedEvent"] },
         registry: { lines: ["1 row for analytics"] },
         listener: { lines: ["onCreated", "async · REQUIRES_NEW"] }
       },
@@ -87,10 +87,10 @@ registerFlow({
     {
       label: "Click updates stats",
       nodeOverrides: {
-        client: { h: 76, lines: ["GET /{hash}", "GET /api/stats/{hash}"] },
+        client: { lines: ["GET /{hash}", "GET /api/stats/{hash}"] },
         controller: { lines: ["redirect(hash)", "SHA-256 visitorToken"] },
-        links: { h: 84, lines: ["@Transactional", "publish ClickLoggedEvent", "publish LinkVisitedAnalyticsEvent"] },
-        registry: { h: 84, lines: ["ClickLogged → analytics", "ClickLogged → clicks", "LinkVisited → analytics"] },
+        links: { lines: ["@Transactional", "publish ClickLoggedEvent", "publish LinkVisitedAnalyticsEvent"] },
+        registry: { lines: ["ClickLogged → analytics", "ClickLogged → clicks", "LinkVisited → analytics"] },
         listener: { lines: ["onClick · onVisited", "async · REQUIRES_NEW"] }
       },
       steps: [
@@ -139,10 +139,10 @@ registerFlow({
     {
       label: "Retry is idempotent",
       nodeOverrides: {
-        client: { h: 58, lines: ["GET /{hash}"] },
+        client: { lines: ["GET /{hash}"] },
         controller: { lines: ["redirect(hash)"] },
-        links: { h: 84, lines: ["events already committed", "same eventId re-delivered"] },
-        registry: { h: 84, lines: ["completion_date NULL", "republish on restart"] },
+        links: { lines: ["events already committed", "same eventId re-delivered"] },
+        registry: { lines: ["completion_date NULL", "republish on restart"] },
         listener: { lines: ["onClick · onVisited", "REQUIRES_NEW"] }
       },
       steps: [
